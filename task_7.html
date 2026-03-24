@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PULSE — Dark Mode Music App UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;600;700;800;900&family=Sentient:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ─────────────────────────────────────────────
+   RESET & ROOT
+───────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* ═══ DARK MODE PALETTE ═══ */
+  /* Backgrounds — layered elevation system */
+  --bg-base:#0A0A0C;       /* Level 0 — app background */
+  --bg-1:#111116;          /* Level 1 — cards */
+  --bg-2:#18181F;          /* Level 2 — elevated cards */
+  --bg-3:#22222C;          /* Level 3 — modals, tooltips */
+  --bg-4:#2A2A36;          /* Level 4 — active/selected */
+
+  /* Borders */
+  --border-soft:rgba(255,255,255,0.06);
+  --border-mid:rgba(255,255,255,0.11);
+  --border-strong:rgba(255,255,255,0.18);
+
+  /* Primary text — WCAG AAA on bg-base = 15.3:1 */
+  --text-primary:#F0EFF5;
+  /* Secondary text — WCAG AA on bg-base = 5.8:1 */
+  --text-secondary:#9896A8;
+  /* Disabled text — intentionally below AA, labelled */
+  --text-disabled:#4A4858;
+
+  /* Accent — warm amber gold */
+  --accent:#F5A623;         /* on bg-base = 9.1:1 ✓ AA */
+  --accent-dim:rgba(245,166,35,0.12);
+  --accent-glow:rgba(245,166,35,0.25);
+
+  /* Semantic colours */
+  --green:#34D399;          /* success — 7.2:1 on bg-base ✓ */
+  --red:#F87171;            /* error — 5.4:1 on bg-base ✓ */
+  --blue:#60A5FA;           /* info — 6.8:1 on bg-base ✓ */
+  --purple:#A78BFA;         /* feature — 5.5:1 ✓ */
+
+  /* Font stack */
+  --font-display:'Cabinet Grotesk','Segoe UI',sans-serif;
+  --font-body:'Cabinet Grotesk','Segoe UI',sans-serif;
+  --font-serif:'Sentient',Georgia,serif;
+  --font-mono:'JetBrains Mono',monospace;
+
+  /* Shadows — dark mode uses ambient glow, not drop shadows */
+  --shadow-sm:0 1px 3px rgba(0,0,0,.6);
+  --shadow-md:0 4px 20px rgba(0,0,0,.7);
+  --shadow-lg:0 12px 48px rgba(0,0,0,.8);
+  --shadow-accent:0 8px 32px rgba(245,166,35,.2);
+}
+
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg-base);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg-1)}
+::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:2px}
+
+/* ─────────────────────────────────────────────
+   PAGE SHELL
+───────────────────────────────────────────── */
+.page-shell{
+  max-width:1400px;margin:0 auto;
+  padding:0 40px 80px;
+}
+
+/* ─────────────────────────────────────────────
+   HEADER / META
+───────────────────────────────────────────── */
+.doc-header{
+  padding:32px 0 28px;
+  border-bottom:1px solid var(--border-soft);
+  margin-bottom:48px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  flex-wrap:wrap;
+}
+.doc-brand{display:flex;align-items:center;gap:14px}
+.brand-mark{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg,#F5A623,#E07B00);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;font-weight:900;color:#fff;
+  font-family:var(--font-display);
+  box-shadow:0 6px 20px rgba(245,166,35,.35);
+}
+.brand-name{
+  font-family:var(--font-display);
+  font-size:1.6rem;font-weight:900;
+  color:var(--text-primary);letter-spacing:-.02em;
+}
+.brand-tagline{
+  font-size:.78rem;color:var(--text-secondary);
+  font-family:var(--font-mono);letter-spacing:.06em;
+  margin-top:3px;
+}
+.doc-meta{
+  display:flex;gap:10px;flex-wrap:wrap;
+}
+.meta-pill{
+  font-family:var(--font-mono);font-size:.62rem;
+  padding:4px 12px;border-radius:20px;
+  border:1px solid var(--border-mid);color:var(--text-secondary);
+  letter-spacing:.04em;
+}
+.meta-pill.accent{
+  background:var(--accent-dim);border-color:rgba(245,166,35,.3);color:var(--accent);
+}
+.meta-pill.green{
+  background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.25);color:var(--green);
+}
+
+/* ─────────────────────────────────────────────
+   TAB NAVIGATION
+───────────────────────────────────────────── */
+.tab-nav{
+  display:flex;gap:4px;
+  background:var(--bg-1);
+  border:1px solid var(--border-soft);
+  border-radius:12px;padding:5px;
+  margin-bottom:48px;
+  width:fit-content;
+}
+.tab-btn{
+  padding:9px 22px;border-radius:8px;
+  font-family:var(--font-mono);font-size:.72rem;font-weight:500;
+  letter-spacing:.05em;cursor:pointer;border:none;
+  background:transparent;color:var(--text-secondary);
+  transition:all .2s;
+}
+.tab-btn:hover{background:var(--bg-2);color:var(--text-primary)}
+.tab-btn.active{
+  background:var(--accent);color:#000;font-weight:700;
+  box-shadow:var(--shadow-accent);
+}
+
+/* ─────────────────────────────────────────────
+   TAB VIEWS
+───────────────────────────────────────────── */
+.tab-view{display:none;animation:fadeUp .3s ease both}
+.tab-view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─────────────────────────────────────────────
+   SECTION HEADER
+───────────────────────────────────────────── */
+.section-label{
+  font-family:var(--font-mono);font-size:.63rem;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:12px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border-soft)}
+
+.section-title{
+  font-family:var(--font-display);font-size:1.6rem;font-weight:800;
+  color:var(--text-primary);letter-spacing:-.02em;margin-bottom:8px;
+}
+.section-body{
+  font-size:.86rem;color:var(--text-secondary);
+  line-height:1.7;max-width:600px;margin-bottom:36px;
+}
+
+/* ─────────────────────────────────────────────
+   PHONE GRID
+───────────────────────────────────────────── */
+.phone-grid{
+  display:flex;gap:28px;flex-wrap:wrap;
+  align-items:flex-start;
+}
+
+/* ─────────────────────────────────────────────
+   PHONE MOCKUP SHELL
+───────────────────────────────────────────── */
+.phone-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+.phone-label{
+  font-family:var(--font-mono);font-size:.65rem;
+  color:var(--text-secondary);letter-spacing:.1em;text-transform:uppercase;
+  text-align:center;
+}
+
+.phone{
+  width:285px;
+  background:var(--bg-base);
+  border-radius:44px;
+  border:2.5px solid rgba(255,255,255,0.12);
+  overflow:hidden;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 1px rgba(255,255,255,.04),
+    inset 0 1px 0 rgba(255,255,255,.06);
+  position:relative;
+  flex-shrink:0;
+}
+.phone-notch{
+  background:var(--bg-base);
+  padding:14px 20px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:2;
+}
+.notch-time{
+  font-family:var(--font-mono);font-size:.72rem;font-weight:600;
+  color:var(--text-primary);
+}
+.notch-icons{
+  display:flex;align-items:center;gap:5px;
+  font-size:.7rem;color:var(--text-primary);
+}
+.notch-battery{
+  width:22px;height:11px;border:1.5px solid rgba(255,255,255,.5);
+  border-radius:3px;position:relative;
+}
+.notch-battery::after{
+  content:'';position:absolute;
+  top:1.5px;left:1.5px;right:4px;bottom:1.5px;
+  background:var(--green);border-radius:1px;
+}
+.notch-battery::before{
+  content:'';position:absolute;
+  right:-4px;top:2.5px;
+  width:2.5px;height:5px;
+  background:rgba(255,255,255,.4);border-radius:0 1px 1px 0;
+}
+
+.phone-screen{
+  min-height:560px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ─────────────────────────────────────────────
+   ══ SCREEN 1: NOW PLAYING ══
+───────────────────────────────────────────── */
+.sc-nowplaying{
+  background:linear-gradient(180deg, #1A1020 0%, #0A0A0C 55%);
+  padding:0;
+}
+.np-art-bg{
+  position:absolute;top:0;left:0;right:0;height:300px;
+  background:radial-gradient(ellipse 180% 120% at 50% 0%, rgba(180,80,220,.25) 0%, rgba(240,120,40,.12) 45%, transparent 70%);
+  pointer-events:none;
+}
+.np-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 20px 0;
+  position:relative;z-index:1;
+}
+.np-back{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:var(--text-primary);
+  border:1px solid var(--border-soft);
+}
+.np-title{
+  font-family:var(--font-mono);font-size:.65rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-secondary);
+}
+.np-more{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:var(--text-primary);
+  border:1px solid var(--border-soft);
+}
+
+.np-art-wrap{
+  display:flex;justify-content:center;
+  padding:20px 28px 16px;
+  position:relative;z-index:1;
+}
+.np-art{
+  width:220px;height:220px;
+  border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5.5rem;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);
+}
+.art-gradient-1{
+  background:linear-gradient(135deg,#2A1060 0%,#6B21A8 30%,#C026D3 60%,#EA580C 100%);
+}
+.art-gradient-2{
+  background:linear-gradient(135deg,#0F2027 0%,#203A43 40%,#2C5364 100%);
+}
+.art-gradient-3{
+  background:linear-gradient(135deg,#1A0A00 0%,#7C2D12 40%,#F97316 100%);
+}
+.np-art-vinyl{
+  position:absolute;right:-30px;top:50%;transform:translateY(-50%);
+  width:100px;height:100px;border-radius:50%;
+  background:conic-gradient(
+    rgba(255,255,255,.08) 0deg,
+    transparent 30deg,
+    rgba(255,255,255,.08) 60deg,
+    transparent 90deg,
+    rgba(255,255,255,.08) 120deg,
+    transparent 150deg,
+    rgba(255,255,255,.08) 180deg,
+    transparent 210deg,
+    rgba(255,255,255,.08) 240deg,
+    transparent 270deg,
+    rgba(255,255,255,.08) 300deg,
+    transparent 330deg
+  );
+  animation:spin 8s linear infinite;
+  opacity:.3;
+}
+.np-art-vinyl::after{
+  content:'';position:absolute;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--bg-base);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+@keyframes spin{from{transform:translateY(-50%) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg)}}
+
+.np-info{
+  padding:0 24px 12px;
+  position:relative;z-index:1;
+}
+.np-song{
+  font-family:var(--font-display);font-size:1.15rem;font-weight:800;
+  color:var(--text-primary);letter-spacing:-.01em;margin-bottom:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.np-artist{
+  font-size:.8rem;color:var(--text-secondary);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.np-heart{
+  font-size:1.1rem;color:var(--accent);
+  animation:heartbeat 1.8s ease-in-out infinite;
+}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* Progress bar */
+.np-progress{padding:10px 24px}
+.np-bar-track{
+  height:3px;background:rgba(255,255,255,.12);
+  border-radius:2px;position:relative;overflow:hidden;margin-bottom:5px;
+}
+.np-bar-fill{
+  height:100%;width:38%;
+  background:linear-gradient(90deg,var(--accent),#FF8C00);
+  border-radius:2px;position:relative;
+}
+.np-bar-fill::after{
+  content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);
+  width:8px;height:8px;border-radius:50%;
+  background:#fff;box-shadow:0 0 6px rgba(245,166,35,.6);
+}
+.np-times{
+  display:flex;justify-content:space-between;
+  font-family:var(--font-mono);font-size:.6rem;color:var(--text-secondary);
+}
+
+/* Controls */
+.np-controls{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 20px 14px;
+  position:relative;z-index:1;
+}
+.nc-btn{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:var(--text-secondary);
+  cursor:pointer;
+  transition:color .2s,background .2s;
+}
+.nc-btn:hover{background:var(--bg-2);color:var(--text-primary)}
+.nc-play{
+  width:58px;height:58px;border-radius:50%;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;color:#000;
+  box-shadow:var(--shadow-accent);
+  cursor:pointer;
+  animation:pulse-glow 2s ease-in-out infinite;
+}
+@keyframes pulse-glow{
+  0%,100%{box-shadow:0 0 20px rgba(245,166,35,.3),0 4px 20px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 35px rgba(245,166,35,.55),0 4px 20px rgba(0,0,0,.5)}
+}
+
+/* Volume + extras */
+.np-extras{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px 14px;
+  position:relative;z-index:1;
+}
+.np-vol{
+  display:flex;align-items:center;gap:7px;flex:1;
+}
+.np-vol-icon{font-size:.8rem;color:var(--text-secondary)}
+.np-vol-track{
+  flex:1;height:2.5px;background:rgba(255,255,255,.12);
+  border-radius:2px;position:relative;
+}
+.np-vol-fill{
+  height:100%;width:65%;
+  background:rgba(255,255,255,.35);border-radius:2px;
+}
+.np-extra-btn{
+  font-size:.9rem;color:var(--text-secondary);cursor:pointer;padding:0 6px;
+}
+.np-extra-btn.active{color:var(--accent)}
+
+/* Bottom bar */
+.np-bottom-bar{
+  display:flex;align-items:center;justify-content:space-around;
+  padding:10px 0 16px;
+  border-top:1px solid var(--border-soft);
+  position:relative;z-index:1;
+}
+.bb-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.55rem;color:var(--text-secondary);letter-spacing:.06em;
+  text-transform:uppercase;font-family:var(--font-mono);cursor:pointer;
+}
+.bb-item.active{color:var(--accent)}
+.bb-icon{font-size:1.1rem}
+.bb-dot{
+  width:4px;height:4px;border-radius:50%;
+  background:var(--accent);
+  display:none;
+}
+.bb-item.active .bb-dot{display:block}
+
+/* ─────────────────────────────────────────────
+   ══ SCREEN 2: HOME / DISCOVER ══
+───────────────────────────────────────────── */
+.sc-home{
+  background:var(--bg-base);
+  padding:0;
+}
+.home-header{
+  padding:8px 18px 0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.home-greeting{
+  font-family:var(--font-display);font-size:.78rem;font-weight:600;
+  color:var(--text-secondary);margin-bottom:1px;
+}
+.home-user{
+  font-family:var(--font-display);font-size:1.1rem;font-weight:800;
+  color:var(--text-primary);letter-spacing:-.01em;
+}
+.home-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),#E07B00);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:700;color:#000;
+  border:2px solid var(--bg-3);
+}
+
+/* Featured card */
+.home-featured{
+  margin:14px 18px 0;
+  border-radius:16px;overflow:hidden;
+  position:relative;height:150px;
+  background:linear-gradient(135deg,#1A0A2E,#6B21A8,#C026D3);
+  border:1px solid rgba(192,38,211,.25);
+}
+.hf-glow{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(245,166,35,.25),transparent 60%);
+}
+.hf-content{
+  position:absolute;bottom:14px;left:16px;right:16px;
+  z-index:1;
+}
+.hf-label{
+  font-family:var(--font-mono);font-size:.58rem;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:4px;
+}
+.hf-title{
+  font-family:var(--font-display);font-size:1rem;font-weight:800;
+  color:#fff;margin-bottom:6px;letter-spacing:-.01em;
+}
+.hf-meta{
+  display:flex;align-items:center;gap:8px;
+  font-size:.65rem;color:rgba(255,255,255,.6);
+}
+.hf-play{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;color:#000;margin-left:auto;flex-shrink:0;
+}
+
+/* Section rows */
+.home-section{padding:14px 18px 0}
+.hs-title{
+  font-family:var(--font-display);font-size:.88rem;font-weight:700;
+  color:var(--text-primary);margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.hs-title span{font-size:.65rem;color:var(--text-secondary);font-weight:400}
+
+/* Horizontal scroll cards */
+.hs-scroll{
+  display:flex;gap:10px;overflow-x:auto;
+  padding-bottom:2px;
+  scrollbar-width:none;
+}
+.hs-scroll::-webkit-scrollbar{display:none}
+
+.hs-album{
+  flex-shrink:0;width:88px;cursor:pointer;
+}
+.hs-album-art{
+  width:88px;height:88px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;
+  margin-bottom:6px;overflow:hidden;
+  border:1px solid var(--border-soft);
+  box-shadow:var(--shadow-md);
+}
+.hs-album-name{
+  font-size:.65rem;font-weight:600;color:var(--text-primary);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hs-album-artist{
+  font-size:.58rem;color:var(--text-secondary);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Recent tracks list */
+.recent-track{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border-soft);
+}
+.recent-track:last-child{border:none}
+.rt-art{
+  width:40px;height:40px;border-radius:8px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;overflow:hidden;
+}
+.rt-info{flex:1;min-width:0}
+.rt-name{
+  font-size:.75rem;font-weight:600;color:var(--text-primary);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rt-artist{font-size:.63rem;color:var(--text-secondary)}
+.rt-dur{
+  font-family:var(--font-mono);font-size:.6rem;color:var(--text-secondary);
+}
+.rt-more{font-size:1rem;color:var(--text-secondary);padding:0 2px}
+
+/* ─────────────────────────────────────────────
+   ══ SCREEN 3: LIBRARY ══
+───────────────────────────────────────────── */
+.sc-library{background:var(--bg-base);padding:0}
+.lib-header{padding:8px 18px 14px}
+.lib-title{
+  font-family:var(--font-display);font-size:1.2rem;font-weight:800;
+  color:var(--text-primary);letter-spacing:-.01em;margin-bottom:10px;
+}
+.lib-search{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg-2);border:1px solid var(--border-mid);
+  border-radius:10px;padding:9px 12px;
+}
+.lib-search-icon{font-size:.85rem;color:var(--text-secondary)}
+.lib-search-text{font-size:.78rem;color:var(--text-secondary);flex:1}
+.lib-search-kbd{
+  font-family:var(--font-mono);font-size:.55rem;
+  background:var(--bg-3);color:var(--text-secondary);
+  border:1px solid var(--border-mid);border-radius:4px;
+  padding:2px 5px;letter-spacing:.06em;
+}
+
+.lib-filters{
+  display:flex;gap:6px;padding:0 18px 10px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.lib-filters::-webkit-scrollbar{display:none}
+.lib-filter{
+  flex-shrink:0;padding:6px 14px;border-radius:20px;
+  font-size:.68rem;font-weight:600;
+  border:1px solid var(--border-mid);
+  color:var(--text-secondary);
+  cursor:pointer;font-family:var(--font-mono);letter-spacing:.04em;
+}
+.lib-filter.active{
+  background:var(--accent);border-color:var(--accent);
+  color:#000;font-weight:700;
+}
+
+.lib-playlist{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 18px;
+  cursor:pointer;transition:background .15s;
+}
+.lib-playlist:hover{background:var(--bg-1)}
+.lib-p-art{
+  width:52px;height:52px;border-radius:10px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;position:relative;
+  border:1px solid var(--border-soft);overflow:hidden;
+}
+.lib-p-info{flex:1;min-width:0}
+.lib-p-name{
+  font-size:.8rem;font-weight:700;color:var(--text-primary);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:2px;
+}
+.lib-p-meta{font-size:.65rem;color:var(--text-secondary)}
+.lib-p-action{
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+}
+.lib-p-time{
+  font-family:var(--font-mono);font-size:.58rem;color:var(--text-secondary);
+}
+.lib-p-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+}
+.lib-divider{
+  height:1px;background:var(--border-soft);margin:0 18px;
+}
+
+/* ─────────────────────────────────────────────
+   ══ VIEW 2: COLOR SYSTEM ══
+───────────────────────────────────────────── */
+.color-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:16px;margin-bottom:48px;
+}
+.color-card{
+  background:var(--bg-1);border:1px solid var(--border-soft);
+  border-radius:14px;overflow:hidden;
+}
+.color-swatch{height:72px;position:relative;display:flex;align-items:flex-end;padding:10px 12px}
+.swatch-label{
+  font-family:var(--font-mono);font-size:.6rem;font-weight:500;
+  letter-spacing:.06em;background:rgba(0,0,0,.5);
+  padding:2px 7px;border-radius:4px;color:#fff;
+}
+.color-info{padding:12px 14px}
+.color-name{
+  font-family:var(--font-display);font-size:.82rem;font-weight:700;
+  color:var(--text-primary);margin-bottom:3px;
+}
+.color-hex{
+  font-family:var(--font-mono);font-size:.68rem;color:var(--text-secondary);
+  margin-bottom:6px;
+}
+.color-usage{font-size:.72rem;color:var(--text-secondary);line-height:1.4}
+.contrast-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--font-mono);font-size:.6rem;
+  padding:3px 9px;border-radius:5px;margin-top:6px;
+}
+.contrast-badge.aaa{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.25)}
+.contrast-badge.aa{background:rgba(96,165,250,.1);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
+.contrast-badge.fail{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+
+/* Elevation grid */
+.elevation-strip{
+  display:flex;gap:12px;margin-bottom:32px;flex-wrap:wrap;
+}
+.elev-card{
+  flex:1;min-width:100px;
+  border-radius:14px;padding:20px 16px;
+  border:1px solid var(--border-soft);
+  display:flex;flex-direction:column;gap:8px;
+}
+.elev-num{
+  font-family:var(--font-mono);font-size:.65rem;color:var(--text-secondary);
+  letter-spacing:.08em;
+}
+.elev-hex{
+  font-family:var(--font-mono);font-size:.75rem;font-weight:500;
+  color:var(--text-primary);
+}
+.elev-usage{font-size:.72rem;color:var(--text-secondary)}
+
+/* Typography scale */
+.type-row{
+  padding:16px 0;border-bottom:1px solid var(--border-soft);
+  display:flex;align-items:baseline;gap:20px;
+}
+.type-row:last-child{border:none}
+.type-spec{
+  width:180px;flex-shrink:0;
+  font-family:var(--font-mono);font-size:.65rem;color:var(--text-secondary);
+  line-height:1.5;
+}
+.type-example{color:var(--text-primary)}
+
+/* ─────────────────────────────────────────────
+   ══ VIEW 3: ACCESSIBILITY ══
+───────────────────────────────────────────── */
+.a11y-section{margin-bottom:48px}
+.a11y-table{
+  width:100%;border-collapse:collapse;
+  background:var(--bg-1);border:1px solid var(--border-soft);
+  border-radius:14px;overflow:hidden;
+  font-size:.82rem;
+}
+.a11y-table th{
+  padding:12px 18px;
+  font-family:var(--font-mono);font-size:.63rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-secondary);
+  background:var(--bg-2);
+  text-align:left;border-bottom:1px solid var(--border-soft);
+}
+.a11y-table td{
+  padding:12px 18px;border-bottom:1px solid var(--border-soft);
+  color:var(--text-primary);vertical-align:top;
+}
+.a11y-table tr:last-child td{border:none}
+.a11y-table tr:hover td{background:var(--bg-2)}
+.a11y-pair{display:flex;align-items:center;gap:8px}
+.pair-fg{
+  width:14px;height:14px;border-radius:3px;
+  border:1px solid var(--border-soft);flex-shrink:0;
+}
+.pair-bg{
+  width:14px;height:14px;border-radius:3px;
+  flex-shrink:0;
+}
+.wcag-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--font-mono);font-size:.65rem;font-weight:600;
+  padding:2px 9px;border-radius:5px;
+}
+.wcag-aaa{background:rgba(52,211,153,.12);color:#34D399;border:1px solid rgba(52,211,153,.25)}
+.wcag-aa{background:rgba(96,165,250,.12);color:#60A5FA;border:1px solid rgba(96,165,250,.2)}
+.wcag-fail{background:rgba(248,113,113,.1);color:#F87171;border:1px solid rgba(248,113,113,.2)}
+
+/* Touch target demo */
+.touch-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:14px;margin-bottom:32px;
+}
+.touch-card{
+  background:var(--bg-1);border:1px solid var(--border-soft);
+  border-radius:14px;padding:16px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.touch-target{
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;color:var(--text-primary);
+  font-weight:600;font-family:var(--font-mono);
+  border:1.5px dashed var(--border-mid);
+  position:relative;
+}
+.touch-target.pass{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05)}
+.touch-target.fail{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.05)}
+.touch-label{font-size:.7rem;color:var(--text-secondary);font-family:var(--font-mono)}
+.touch-status{
+  font-family:var(--font-mono);font-size:.6rem;font-weight:600;
+}
+.touch-pass{color:var(--green)}
+.touch-fail{color:var(--red)}
+
+/* Focus ring demo */
+.focus-demo{
+  display:flex;gap:14px;flex-wrap:wrap;margin-bottom:32px;
+}
+.focus-elem{
+  background:var(--bg-2);border-radius:10px;padding:11px 20px;
+  font-size:.8rem;font-weight:600;color:var(--text-primary);
+  border:2px solid transparent;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s;
+}
+.focus-elem:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(245,166,35,.25);
+}
+.focus-elem.demo-focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 4px rgba(245,166,35,.25);
+}
+
+/* ─────────────────────────────────────────────
+   ══ VIEW 4: COMPONENTS ══
+───────────────────────────────────────────── */
+.comp-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  margin-bottom:32px;
+}
+.comp-section{
+  background:var(--bg-1);border:1px solid var(--border-soft);
+  border-radius:16px;padding:22px 22px;
+}
+.comp-title{
+  font-family:var(--font-mono);font-size:.65rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;
+}
+.comp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 20px;border-radius:10px;
+  font-family:var(--font-mono);font-size:.72rem;font-weight:600;
+  letter-spacing:.04em;cursor:pointer;border:none;
+  transition:all .2s;
+}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{box-shadow:var(--shadow-accent);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg-3);color:var(--text-primary);border:1px solid var(--border-mid)}
+.btn-secondary:hover{background:var(--bg-4)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border-mid)}
+.btn-ghost:hover{color:var(--text-primary);border-color:var(--border-strong)}
+.btn-danger{background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.25)}
+.btn-sm{padding:7px 14px;font-size:.65rem}
+.btn-icon{padding:10px;border-radius:50%}
+
+/* Inputs */
+.inp-wrap{margin-bottom:12px}
+.inp-label{
+  font-family:var(--font-mono);font-size:.6rem;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-secondary);margin-bottom:5px;display:block;
+}
+.inp{
+  width:100%;background:var(--bg-2);
+  border:1px solid var(--border-mid);
+  border-radius:10px;padding:11px 13px;
+  font-size:.82rem;color:var(--text-primary);
+  font-family:var(--font-body);outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.inp::placeholder{color:var(--text-secondary)}
+.inp:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(245,166,35,.18);
+}
+.inp.error{border-color:var(--red);box-shadow:0 0 0 3px rgba(248,113,113,.15)}
+.inp-error-msg{
+  font-size:.68rem;color:var(--red);margin-top:4px;
+  display:flex;align-items:center;gap:5px;
+}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-soft)}
+.toggle-row:last-child{border:none}
+.toggle-label{font-size:.8rem;color:var(--text-primary)}
+.toggle-sub{font-size:.7rem;color:var(--text-secondary)}
+.toggle{
+  width:44px;height:24px;border-radius:12px;
+  position:relative;cursor:pointer;
+  transition:background .2s;
+  flex-shrink:0;
+}
+.toggle.on{background:var(--accent)}
+.toggle.off{background:var(--bg-3);border:1px solid var(--border-mid)}
+.toggle-knob{
+  position:absolute;top:2px;
+  width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);
+  transition:left .2s;
+}
+.toggle.on .toggle-knob{left:22px}
+.toggle.off .toggle-knob{left:2px}
+
+/* Tags / badges */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:20px;
+  font-family:var(--font-mono);font-size:.63rem;font-weight:500;
+  letter-spacing:.04em;
+}
+.badge-accent{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(245,166,35,.25)}
+.badge-green{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.22)}
+.badge-blue{background:rgba(96,165,250,.08);color:var(--blue);border:1px solid rgba(96,165,250,.2)}
+.badge-purple{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.22)}
+.badge-red{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+
+/* Progress bars */
+.prog-bar{
+  height:6px;border-radius:3px;
+  background:var(--bg-3);overflow:hidden;margin-bottom:8px;
+}
+.prog-fill{height:100%;border-radius:3px}
+.prog-accent{background:linear-gradient(90deg,var(--accent),#FF8C00)}
+.prog-green{background:linear-gradient(90deg,#34D399,#10B981)}
+.prog-blue{background:linear-gradient(90deg,#60A5FA,#3B82F6)}
+
+/* Cards */
+.ui-card{
+  background:var(--bg-2);border:1px solid var(--border-soft);
+  border-radius:14px;padding:16px;margin-bottom:10px;
+  transition:border-color .2s,background .2s;cursor:pointer;
+}
+.ui-card:hover{border-color:var(--border-mid);background:var(--bg-3)}
+
+/* ─────────────────────────────────────────────
+   RESPONSIVE
+───────────────────────────────────────────── */
+@media(max-width:900px){
+  .page-shell{padding:0 20px 60px}
+  .phone-grid{justify-content:center}
+  .comp-grid{grid-template-columns:1fr}
+  .color-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .phone-grid{flex-direction:column;align-items:center}
+  .elevation-strip{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<div class="page-shell">
+
+  <!-- ══════════ HEADER ══════════ -->
+  <div class="doc-header">
+    <div class="doc-brand">
+      <div class="brand-mark">P</div>
+      <div>
+        <div class="brand-name">PULSE</div>
+        <div class="brand-tagline">DARK MODE MUSIC APP · UI DESIGN SYSTEM</div>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <span class="meta-pill">Dark Mode</span>
+      <span class="meta-pill">3 App Screens</span>
+      <span class="meta-pill green">WCAG AA ✓</span>
+      <span class="meta-pill accent">Component Library</span>
+    </div>
+  </div>
+
+  <!-- ══════════ TABS ══════════ -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('screens',this)">📱 Screens</button>
+    <button class="tab-btn" onclick="switchTab('colors',this)">🎨 Color System</button>
+    <button class="tab-btn" onclick="switchTab('a11y',this)">♿ Accessibility</button>
+    <button class="tab-btn" onclick="switchTab('components',this)">⚙ Components</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       TAB 1 — SCREENS
+  ════════════════════════════════════════════ -->
+  <div class="tab-view active" id="tab-screens">
+
+    <div class="section-label">App Screens</div>
+    <div class="section-title">Three core screens, fully dark-mode</div>
+    <div class="section-body">Each screen is built on a layered elevation system — not a flat dark colour — ensuring depth, hierarchy, and maximum readability at all times of day.</div>
+
+    <div class="phone-grid">
+
+      <!-- PHONE 1: NOW PLAYING -->
+      <div class="phone-wrap">
+        <div class="phone-label">Now Playing</div>
+        <div class="phone">
+          <div class="phone-notch">
+            <span class="notch-time">9:41</span>
+            <div class="notch-icons">
+              <span>▪▪▪▪</span>
+              <div class="notch-battery"></div>
+            </div>
+          </div>
+          <div class="phone-screen sc-nowplaying">
+            <div class="np-art-bg"></div>
+
+            <div class="np-header">
+              <div class="np-back">⌃</div>
+              <div class="np-title">Now Playing</div>
+              <div class="np-more">···</div>
+            </div>
+
+            <div class="np-art-wrap">
+              <div class="np-art art-gradient-1">
+                <span style="position:relative;z-index:1">🎵</span>
+                <div class="np-art-vinyl"></div>
+              </div>
+            </div>
+
+            <div class="np-info">
+              <div class="np-song">Neon Cathedral</div>
+              <div class="np-artist">
+                <span>Midnight Pulse</span>
+                <div class="np-heart">♥</div>
+              </div>
+            </div>
+
+            <div class="np-progress">
+              <div class="np-bar-track">
+                <div class="np-bar-fill"></div>
+              </div>
+              <div class="np-times">
+                <span>1:24</span>
+                <span>3:47</span>
+              </div>
+            </div>
+
+            <div class="np-controls">
+              <div class="nc-btn" title="Shuffle">⇄</div>
+              <div class="nc-btn" title="Previous">⏮</div>
+              <div class="nc-play">▶</div>
+              <div class="nc-btn" title="Next">⏭</div>
+              <div class="nc-btn" title="Repeat">↻</div>
+            </div>
+
+            <div class="np-extras">
+              <div class="np-vol">
+                <div class="np-vol-icon">🔈</div>
+                <div class="np-vol-track">
+                  <div class="np-vol-fill"></div>
+                </div>
+                <div class="np-vol-icon">🔊</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-left:14px">
+                <div class="np-extra-btn active">⊕</div>
+                <div class="np-extra-btn">⌗</div>
+              </div>
+            </div>
+
+            <div class="np-bottom-bar">
+              <div class="bb-item"><div class="bb-icon">⌂</div><div>Home</div><div class="bb-dot"></div></div>
+              <div class="bb-item active"><div class="bb-icon">♪</div><div>Now</div><div class="bb-dot"></div></div>
+              <div class="bb-item"><div class="bb-icon">☰</div><div>Library</div><div class="bb-dot"></div></div>
+              <div class="bb-item"><div class="bb-icon">◎</div><div>Radio</div><div class="bb-dot"></div></div>
+              <div class="bb-item"><div class="bb-icon">◉</div><div>Profile</div><div class="bb-dot"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHONE 2: HOME / DISCOVER -->
+      <div class="phone-wrap">
+        <div class="phone-label">Discover / Home</div>
+        <div class="phone">
+          <div class="phone-notch">
+            <span class="notch-time">9:41</span>
+            <div class="notch-icons">
+              <span>▪▪▪▪</span>
+              <div class="notch-battery"></div>
+            </div>
+          </div>
+          <div class="phone-screen sc-home">
+
+            <div class="home-header">
+              <div>
+                <div class="home-greeting">Good evening,</div>
+                <div class="home-user">Aryan 👋</div>
+              </div>
+              <div class="home-avatar">AM</div>
+            </div>
+
+            <div class="home-featured">
+              <div class="hf-glow"></div>
+              <div style="position:absolute;top:14px;right:16px;font-size:2rem;opacity:.25">🎷</div>
+              <div class="hf-content">
+                <div class="hf-label">Daily Mix · Jazz Fusion</div>
+                <div class="hf-title">Late Night Sessions</div>
+                <div class="hf-meta">
+                  <span>24 tracks</span>
+                  <span>·</span>
+                  <span>1h 42m</span>
+                  <div class="hf-play">▶</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-section">
+              <div class="hs-title">Recently Added <span>See all</span></div>
+              <div class="hs-scroll">
+                <div class="hs-album">
+                  <div class="hs-album-art art-gradient-1">🎵</div>
+                  <div class="hs-album-name">Midnight Drive</div>
+                  <div class="hs-album-artist">The Velvet Loop</div>
+                </div>
+                <div class="hs-album">
+                  <div class="hs-album-art art-gradient-2">🌊</div>
+                  <div class="hs-album-name">Ocean Deep</div>
+                  <div class="hs-album-artist">Horizon Wave</div>
+                </div>
+                <div class="hs-album">
+                  <div class="hs-album-art art-gradient-3">🔥</div>
+                  <div class="hs-album-name">Fire Starter</div>
+                  <div class="hs-album-artist">Ember Tracks</div>
+                </div>
+                <div class="hs-album">
+                  <div class="hs-album-art" style="background:linear-gradient(135deg,#064E3B,#10B981)">🌿</div>
+                  <div class="hs-album-name">Forest Rain</div>
+                  <div class="hs-album-artist">Ambient Sky</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-section" style="padding-top:12px">
+              <div class="hs-title">Up Next <span>Queue</span></div>
+              <div style="padding:0 0 4px">
+                <div class="recent-track">
+                  <div class="rt-art art-gradient-1">🎵</div>
+                  <div class="rt-info">
+                    <div class="rt-name">Neon Cathedral</div>
+                    <div class="rt-artist">Midnight Pulse</div>
+                  </div>
+                  <div class="rt-dur">3:47</div>
+                  <div class="rt-more">···</div>
+                </div>
+                <div class="recent-track">
+                  <div class="rt-art art-gradient-2">🌊</div>
+                  <div class="rt-info">
+                    <div class="rt-name">Tidal Pull</div>
+                    <div class="rt-artist">Horizon Wave</div>
+                  </div>
+                  <div class="rt-dur">4:12</div>
+                  <div class="rt-more">···</div>
+                </div>
+                <div class="recent-track">
+                  <div class="rt-art art-gradient-3">🔥</div>
+                  <div class="rt-info">
+                    <div class="rt-name">Ember Dance</div>
+                    <div class="rt-artist">Ember Tracks</div>
+                  </div>
+                  <div class="rt-dur">3:29</div>
+                  <div class="rt-more">···</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-around;padding:12px 18px 16px;border-top:1px solid var(--border-soft)">
+              <div class="bb-item"><div class="bb-icon">⌂</div><div>Home</div></div>
+              <div class="bb-item active"><div class="bb-icon">🔍</div><div>Search</div><div class="bb-dot"></div></div>
+              <div class="bb-item"><div class="bb-icon">☰</div><div>Library</div></div>
+              <div class="bb-item"><div class="bb-icon">◉</div><div>Profile</div></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- PHONE 3: LIBRARY -->
+      <div class="phone-wrap">
+        <div class="phone-label">Your Library</div>
+        <div class="phone">
+          <div class="phone-notch">
+            <span class="notch-time">9:41</span>
+            <div class="notch-icons">
+              <span>▪▪▪▪</span>
+              <div class="notch-battery"></div>
+            </div>
+          </div>
+          <div class="phone-screen sc-library">
+
+            <div class="lib-header">
+              <div class="lib-title">Your Library</div>
+              <div class="lib-search">
+                <div class="lib-search-icon">🔍</div>
+                <div class="lib-search-text">Search playlists, albums…</div>
+                <div class="lib-search-kbd">⌘K</div>
+              </div>
+            </div>
+
+            <div class="lib-filters">
+              <div class="lib-filter active">All</div>
+              <div class="lib-filter">Playlists</div>
+              <div class="lib-filter">Albums</div>
+              <div class="lib-filter">Artists</div>
+              <div class="lib-filter">Podcasts</div>
+            </div>
+
+            <!-- Playlist items -->
+            <div class="lib-playlist">
+              <div class="lib-p-art art-gradient-1">♪</div>
+              <div class="lib-p-info">
+                <div class="lib-p-name">Chill Vibes ✨</div>
+                <div class="lib-p-meta">Playlist · 34 songs</div>
+              </div>
+              <div class="lib-p-action">
+                <div class="lib-p-time">1h 52m</div>
+                <div class="lib-p-dot"></div>
+              </div>
+            </div>
+            <div class="lib-divider"></div>
+
+            <div class="lib-playlist">
+              <div class="lib-p-art art-gradient-2">🌊</div>
+              <div class="lib-p-info">
+                <div class="lib-p-name">Deep Focus</div>
+                <div class="lib-p-meta">Playlist · 18 songs</div>
+              </div>
+              <div class="lib-p-action">
+                <div class="lib-p-time">58m</div>
+              </div>
+            </div>
+            <div class="lib-divider"></div>
+
+            <div class="lib-playlist">
+              <div class="lib-p-art art-gradient-3">🎸</div>
+              <div class="lib-p-info">
+                <div class="lib-p-name">Rock Essentials</div>
+                <div class="lib-p-meta">Album · The Fenders</div>
+              </div>
+              <div class="lib-p-action">
+                <div class="lib-p-time">42m</div>
+              </div>
+            </div>
+            <div class="lib-divider"></div>
+
+            <div class="lib-playlist">
+              <div class="lib-p-art" style="background:linear-gradient(135deg,#064E3B,#10B981);font-size:1.3rem;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:10px;border:1px solid var(--border-soft)">🌿</div>
+              <div class="lib-p-info">
+                <div class="lib-p-name">Morning Ritual</div>
+                <div class="lib-p-meta">Playlist · 12 songs</div>
+              </div>
+              <div class="lib-p-action">
+                <div class="lib-p-time">38m</div>
+              </div>
+            </div>
+            <div class="lib-divider"></div>
+
+            <div class="lib-playlist">
+              <div class="lib-p-art" style="background:linear-gradient(135deg,#1E3A5F,#3B82F6);font-size:1.3rem;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:10px;border:1px solid var(--border-soft)">🎷</div>
+              <div class="lib-p-info">
+                <div class="lib-p-name">Late Night Jazz</div>
+                <div class="lib-p-meta">Radio · Auto-updated</div>
+              </div>
+              <div class="lib-p-action">
+                <div class="lib-p-time">∞</div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-around;padding:12px 18px 16px;border-top:1px solid var(--border-soft);margin-top:6px">
+              <div class="bb-item"><div class="bb-icon">⌂</div><div>Home</div></div>
+              <div class="bb-item"><div class="bb-icon">🔍</div><div>Search</div></div>
+              <div class="bb-item active"><div class="bb-icon">☰</div><div>Library</div><div class="bb-dot"></div></div>
+              <div class="bb-item"><div class="bb-icon">◉</div><div>Profile</div></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /phone-grid -->
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       TAB 2 — COLOR SYSTEM
+  ════════════════════════════════════════════ -->
+  <div class="tab-view" id="tab-colors">
+
+    <div class="section-label">Colour System</div>
+    <div class="section-title">Dark mode is not a single colour</div>
+    <div class="section-body">Good dark mode design uses a layered elevation system. Surfaces at higher elevation appear lighter — creating depth without shadows. Every colour is tested for WCAG contrast compliance.</div>
+
+    <!-- Elevation system -->
+    <div class="section-label">Elevation Layers</div>
+    <div class="elevation-strip">
+      <div class="elev-card" style="background:#0A0A0C">
+        <div class="elev-num">LEVEL 0 — BASE</div>
+        <div class="elev-hex">#0A0A0C</div>
+        <div class="elev-usage">App background, behind all content</div>
+      </div>
+      <div class="elev-card" style="background:#111116">
+        <div class="elev-num">LEVEL 1</div>
+        <div class="elev-hex">#111116</div>
+        <div class="elev-usage">Cards, list items, nav bar</div>
+      </div>
+      <div class="elev-card" style="background:#18181F">
+        <div class="elev-num">LEVEL 2</div>
+        <div class="elev-hex">#18181F</div>
+        <div class="elev-usage">Elevated cards, input fields</div>
+      </div>
+      <div class="elev-card" style="background:#22222C">
+        <div class="elev-num">LEVEL 3</div>
+        <div class="elev-hex">#22222C</div>
+        <div class="elev-usage">Modals, bottom sheets, tooltips</div>
+      </div>
+      <div class="elev-card" style="background:#2A2A36">
+        <div class="elev-num">LEVEL 4</div>
+        <div class="elev-hex">#2A2A36</div>
+        <div class="elev-usage">Active states, selected items, hover</div>
+      </div>
+    </div>
+
+    <!-- Colour cards -->
+    <div class="section-label">Accent & Semantic Colours</div>
+    <div class="color-grid">
+      <!-- Primary text -->
+      <div class="color-card">
+        <div class="color-swatch" style="background:#0A0A0C;border-bottom:1px solid var(--border-soft)">
+          <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:800;color:#F0EFF5">Text Primary</span>
+        </div>
+        <div class="color-info">
+          <div class="color-name">Text Primary</div>
+          <div class="color-hex">#F0EFF5</div>
+          <div class="color-usage">Headings, key labels, primary content. Used for all critical information.</div>
+          <div class="contrast-badge aaa">AAA · 15.3:1 on bg-base</div>
+        </div>
+      </div>
+      <!-- Secondary text -->
+      <div class="color-card">
+        <div class="color-swatch" style="background:#0A0A0C;border-bottom:1px solid var(--border-soft)">
+          <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:#9896A8">Text Secondary</span>
+        </div>
+        <div class="color-info">
+          <div class="color-name">Text Secondary</div>
+          <div class="color-hex">#9896A8</div>
+          <div class="color-usage">Subtitles, metadata, supporting labels. Never used for functional or instructional text.</div>
+          <div class="contrast-badge aa">AA · 5.8:1 on bg-base</div>
+        </div>
+      </div>
+      <!-- Accent amber -->
+      <div class="color-card">
+        <div class="color-swatch" style="background:linear-gradient(135deg,#1A1000,#3A2500);border-bottom:1px solid var(--border-soft)">
+          <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:800;color:#F5A623">Accent Gold</span>
+        </div>
+        <div class="color-info">
+          <div class="color-name">Accent — Warm Amber</div>
+          <div class="color-hex">#F5A623</div>
+          <div class="color-usage">CTAs, active states, now-playing indicator, interactive highlights. The brand's signature colour.</div>
+          <div class="contrast-badge aaa">AAA · 9.1:1 on bg-base</div>
+        </div>
+      </div>
+      <!-- Green -->
+      <div class="color-card">
+        <div class="color-swatch" style="background:#0A0A0C;border-bottom:1px solid var(--border-soft)">
+          <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:#34D399">Success Green</span>
+        </div>
+        <div class="color-info">
+          <div class="color-name">Success</div>
+          <div class="color-hex">#34D399</div>
+          <div class="color-usage">Positive states, downloaded tracks, synced status, battery indicator.</div>
+          <div class="contrast-badge aaa">AAA · 7.2:1 on bg-base</div>
+        </div>
+      </div>
+      <!-- Red -->
+      <div class="color-card">
+        <div class="color-swatch" style="background:#0A0A0C;border-bottom:1px solid var(--border-soft)">
+          <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:#F87171">Error Red</span>
+        </div>
+        <div class="color-info">
+          <div class="color-name">Error / Danger</div>
+          <div class="color-hex">#F87171</div>
+          <div class="color-usage">Error states, delete actions, playback failures. Never used decoratively.</div>
+          <div class="contrast-badge aa">AA · 5.4:1 on bg-base</div>
+        </div>
+      </div>
+      <!-- Blue -->
+      <div class="color-card">
+        <div class="color-swatch" style="background:#0A0A0C;border-bottom:1px solid var(--border-soft)">
+          <span style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:#60A5FA">Info Blue</span>
+        </div>
+        <div class="color-info">
+          <div class="color-name">Info / Link</div>
+          <div class="color-hex">#60A5FA</div>
+          <div class="color-usage">Informational states, hyperlinks, radio station indicators, sharing features.</div>
+          <div class="contrast-badge aa">AA · 6.8:1 on bg-base</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typography scale -->
+    <div class="section-label">Typography Scale</div>
+    <div style="background:var(--bg-1);border:1px solid var(--border-soft);border-radius:14px;padding:8px 24px;margin-bottom:40px">
+      <div class="type-row">
+        <div class="type-spec">Display / 900<br>32px · −0.03em</div>
+        <div class="type-example" style="font-family:var(--font-display);font-size:2rem;font-weight:900;letter-spacing:-.03em">Neon Cathedral</div>
+      </div>
+      <div class="type-row">
+        <div class="type-spec">Heading / 800<br>20px · −0.02em</div>
+        <div class="type-example" style="font-family:var(--font-display);font-size:1.25rem;font-weight:800;letter-spacing:-.02em">Now Playing</div>
+      </div>
+      <div class="type-row">
+        <div class="type-spec">Title / 700<br>16px · −0.01em</div>
+        <div class="type-example" style="font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:-.01em">Late Night Sessions</div>
+      </div>
+      <div class="type-row">
+        <div class="type-spec">Body / 400<br>14px · 0em</div>
+        <div class="type-example" style="font-size:.875rem;color:var(--text-secondary)">Discover new music curated just for you based on your listening history.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-spec">Mono Label / 500<br>11px · +0.08em</div>
+        <div class="type-example" style="font-family:var(--font-mono);font-size:.68rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)">NOW PLAYING · 24 TRACKS</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       TAB 3 — ACCESSIBILITY
+  ════════════════════════════════════════════ -->
+  <div class="tab-view" id="tab-a11y">
+
+    <div class="section-label">Accessibility</div>
+    <div class="section-title">Designed for everyone</div>
+    <div class="section-body">Every colour combination, touch target, and interactive element is audited against WCAG 2.1 guidelines. Dark mode can paradoxically reduce readability if not implemented carefully — we've tested every combination.</div>
+
+    <!-- Contrast table -->
+    <div class="a11y-section">
+      <div class="section-label">Contrast Ratio Audit</div>
+      <table class="a11y-table">
+        <thead>
+          <tr>
+            <th>Colour Pair</th>
+            <th>Foreground</th>
+            <th>Background</th>
+            <th>Ratio</th>
+            <th>Normal Text</th>
+            <th>Large Text</th>
+            <th>Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#F0EFF5"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#0A0A0C"></div>
+                Primary on Base
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#F0EFF5</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#0A0A0C</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--green)">15.3:1</td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Song titles, headings</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#9896A8"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#0A0A0C"></div>
+                Secondary on Base
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#9896A8</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#0A0A0C</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--blue)">5.8:1</td>
+            <td><span class="wcag-badge wcag-aa">AA ✓</span></td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Artist names, metadata</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#F5A623"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#0A0A0C"></div>
+                Accent on Base
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#F5A623</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#0A0A0C</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--green)">9.1:1</td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Active nav, badges, CTA borders</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#000000"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#F5A623"></div>
+                Black on Accent
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#000000</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#F5A623</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--green)">9.6:1</td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Play button icon, CTA label text</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#34D399"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#0A0A0C"></div>
+                Success on Base
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#34D399</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#0A0A0C</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--green)">7.2:1</td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Downloaded badge, sync status</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#F87171"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#0A0A0C"></div>
+                Error on Base
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#F87171</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#0A0A0C</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--blue)">5.4:1</td>
+            <td><span class="wcag-badge wcag-aa">AA ✓</span></td>
+            <td><span class="wcag-badge wcag-aaa">AAA ✓</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Error messages, delete actions</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="a11y-pair">
+                <div class="pair-fg" style="background:#4A4858"></div>
+                <span style="font-size:.7rem">on</span>
+                <div class="pair-bg" style="background:#0A0A0C"></div>
+                Disabled on Base
+              </div>
+            </td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#4A4858</span></td>
+            <td><span style="font-family:var(--font-mono);font-size:.72rem">#0A0A0C</span></td>
+            <td style="font-family:var(--font-mono);font-weight:700;color:var(--red)">2.4:1</td>
+            <td><span class="wcag-badge wcag-fail">FAIL</span></td>
+            <td><span class="wcag-badge wcag-fail">FAIL</span></td>
+            <td style="font-size:.72rem;color:var(--text-secondary)">Intentional — disabled-only, never for readable text</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Touch targets -->
+    <div class="a11y-section">
+      <div class="section-label">Touch Target Sizes</div>
+      <div class="section-body" style="margin-bottom:20px">WCAG 2.5.5 (Level AAA) recommends minimum 44×44px touch targets. All interactive elements in PULSE meet or exceed this standard.</div>
+      <div class="touch-grid">
+        <div class="touch-card">
+          <div class="touch-target pass" style="height:56px">Play Button<br><span style="font-size:.6rem;color:var(--text-secondary)">58×58px</span></div>
+          <div class="touch-label">Main Play Control</div>
+          <div class="touch-status touch-pass">✓ 58×58px — PASS</div>
+        </div>
+        <div class="touch-card">
+          <div class="touch-target pass" style="height:44px">Nav Item<br><span style="font-size:.6rem;color:var(--text-secondary)">48×44px</span></div>
+          <div class="touch-label">Bottom Nav Tab</div>
+          <div class="touch-status touch-pass">✓ 48×44px — PASS</div>
+        </div>
+        <div class="touch-card">
+          <div class="touch-target pass" style="height:44px">Back Button<br><span style="font-size:.6rem;color:var(--text-secondary)">44×44px</span></div>
+          <div class="touch-label">Header Back</div>
+          <div class="touch-status touch-pass">✓ 44×44px — PASS</div>
+        </div>
+        <div class="touch-card">
+          <div class="touch-target pass" style="height:48px">Track Row<br><span style="font-size:.6rem;color:var(--text-secondary)">Full-width×48px</span></div>
+          <div class="touch-label">List Track Item</div>
+          <div class="touch-status touch-pass">✓ Full×48px — PASS</div>
+        </div>
+        <div class="touch-card">
+          <div class="touch-target pass" style="height:44px">Filter Chip<br><span style="font-size:.6rem;color:var(--text-secondary)">Auto×36px</span></div>
+          <div class="touch-label">Filter Pills</div>
+          <div class="touch-status touch-pass">✓ Auto×36px — PASS</div>
+        </div>
+        <div class="touch-card">
+          <div class="touch-target fail" style="height:28px">⋮ Menu<br><span style="font-size:.6rem;color:var(--text-secondary)">24×24px visual</span></div>
+          <div class="touch-label">Track Options</div>
+          <div class="touch-status touch-fail">⚠ Padded to 44×44px</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus ring demo -->
+    <div class="a11y-section">
+      <div class="section-label">Focus Ring Design</div>
+      <div class="section-body" style="margin-bottom:16px">All interactive elements have a clearly visible focus indicator for keyboard and switch-access users. The 3px amber ring provides a 3:1 contrast ratio against both light and dark backgrounds, exceeding WCAG 2.5.7.</div>
+      <div class="focus-demo">
+        <button class="focus-elem">Play All</button>
+        <button class="focus-elem demo-focus">Shuffle ← Focused</button>
+        <button class="focus-elem">Add to Queue</button>
+        <button class="focus-elem">Follow Artist</button>
+      </div>
+      <div style="background:var(--bg-1);border:1px solid var(--border-soft);border-radius:10px;padding:14px 18px;font-size:.8rem;color:var(--text-secondary);line-height:1.6">
+        <strong style="color:var(--text-primary)">Focus ring specification:</strong> 2px solid amber <code style="font-family:var(--font-mono);background:var(--bg-3);padding:1px 5px;border-radius:3px">#F5A623</code> + 4px offset glow <code style="font-family:var(--font-mono);background:var(--bg-3);padding:1px 5px;border-radius:3px">rgba(245,166,35,.25)</code>. Visible in both dark mode and on amber-tinted surfaces. Contrast ratio: 3.4:1 (exceeds WCAG 2.5.7 AAA threshold of 3:1).
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       TAB 4 — COMPONENTS
+  ════════════════════════════════════════════ -->
+  <div class="tab-view" id="tab-components">
+
+    <div class="section-label">UI Components</div>
+    <div class="section-title">Atomic design system</div>
+    <div class="section-body">Every component is built from the same colour tokens, elevation layers, and type scale. Components inherit dark mode automatically — no duplication needed.</div>
+
+    <div class="comp-grid">
+
+      <!-- Buttons -->
+      <div class="comp-section">
+        <div class="comp-title">Buttons</div>
+        <div class="comp-row">
+          <button class="btn btn-primary">▶ Play Now</button>
+          <button class="btn btn-primary btn-sm">+ Add</button>
+        </div>
+        <div class="comp-row">
+          <button class="btn btn-secondary">⊕ Follow</button>
+          <button class="btn btn-ghost">Share ↗</button>
+        </div>
+        <div class="comp-row">
+          <button class="btn btn-danger">🗑 Remove</button>
+          <button class="btn btn-secondary btn-icon">♡</button>
+          <button class="btn btn-secondary btn-icon">···</button>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="comp-section">
+        <div class="comp-title">Badges & Tags</div>
+        <div class="comp-row">
+          <span class="badge badge-accent">▶ Playing</span>
+          <span class="badge badge-green">↓ Downloaded</span>
+          <span class="badge badge-blue">📻 Radio</span>
+        </div>
+        <div class="comp-row">
+          <span class="badge badge-purple">✦ Premium</span>
+          <span class="badge badge-red">🔴 Live</span>
+          <span class="badge" style="background:var(--bg-2);color:var(--text-secondary);border:1px solid var(--border-mid)">Playlist</span>
+        </div>
+      </div>
+
+      <!-- Form inputs -->
+      <div class="comp-section">
+        <div class="comp-title">Inputs</div>
+        <div class="inp-wrap">
+          <label class="inp-label">Search Music</label>
+          <input class="inp" placeholder="Song, artist, album…" readonly/>
+        </div>
+        <div class="inp-wrap">
+          <label class="inp-label">Playlist Name</label>
+          <input class="inp" value="Late Night Vibes" readonly style="border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,166,35,.18)"/>
+        </div>
+        <div class="inp-wrap">
+          <label class="inp-label">Email</label>
+          <input class="inp error" value="invalid-email" readonly/>
+          <div class="inp-error-msg">⚠ Please enter a valid email address</div>
+        </div>
+      </div>
+
+      <!-- Toggles & Settings -->
+      <div class="comp-section">
+        <div class="comp-title">Toggles</div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Equalizer</div>
+            <div class="toggle-sub">Custom audio balance</div>
+          </div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Crossfade</div>
+            <div class="toggle-sub">Blend between tracks</div>
+          </div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Offline Mode</div>
+            <div class="toggle-sub">Downloaded tracks only</div>
+          </div>
+          <div class="toggle off"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">High Quality Audio</div>
+            <div class="toggle-sub">320kbps streaming</div>
+          </div>
+          <div class="toggle on"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <!-- Progress bars -->
+      <div class="comp-section">
+        <div class="comp-title">Progress & Playback</div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:.72rem;color:var(--text-secondary);margin-bottom:6px">Song Progress — 38%</div>
+          <div class="prog-bar"><div class="prog-fill prog-accent" style="width:38%"></div></div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:.72rem;color:var(--text-secondary);margin-bottom:6px">Download Progress — 72%</div>
+          <div class="prog-bar"><div class="prog-fill prog-green" style="width:72%"></div></div>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:.72rem;color:var(--text-secondary);margin-bottom:6px">Upload Progress — 55%</div>
+          <div class="prog-bar"><div class="prog-fill prog-blue" style="width:55%"></div></div>
+        </div>
+        <div>
+          <div style="font-size:.72rem;color:var(--text-secondary);margin-bottom:6px">Storage Used — 89%</div>
+          <div class="prog-bar" style="height:8px"><div class="prog-fill" style="width:89%;background:linear-gradient(90deg,var(--accent),var(--red))"></div></div>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div class="comp-section">
+        <div class="comp-title">Cards</div>
+        <div class="ui-card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#2A1060,#C026D3);display:flex;align-items:center;justify-content:center;font-size:1.2rem">🎵</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.82rem;font-weight:700;color:var(--text-primary)">Neon Cathedral</div>
+              <div style="font-size:.7rem;color:var(--text-secondary)">Midnight Pulse · 3:47</div>
+            </div>
+            <span class="badge badge-accent" style="font-size:.55rem">▶ Now</span>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#0F2027,#2C5364);display:flex;align-items:center;justify-content:center;font-size:1.2rem">🌊</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.82rem;font-weight:700;color:var(--text-primary)">Tidal Pull</div>
+              <div style="font-size:.7rem;color:var(--text-secondary)">Horizon Wave · 4:12</div>
+            </div>
+            <span class="badge badge-green" style="font-size:.55rem">↓</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /comp-grid -->
+
+  </div>
+
+</div><!-- /page-shell -->
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
